@@ -1,0 +1,24 @@
+descriptor-schema-version: "2.15"
+
+info:
+  name: test9
+  description: "CAN bus reader application on IR1835 router"
+  version: "1.0"
+
+app:
+  cpuarch: aarch64
+  env:
+    PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  resources:
+    cpu: "1000"  # CPU units (1000 = 1 full CPU)
+    memory: "1024"  # Memory in MB
+    disk: "100"   # Disk space in MB
+    network:
+      -
+       interface-name: eth0
+    profile: custom
+
+  startup:
+    rootfs: test.tar
+    target: ["python", "app.py"]
+  type: docker
