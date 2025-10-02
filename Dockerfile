@@ -1,35 +1,17 @@
-FROM arm64v8/alpine:latest AS builder
-
-RUN apk add --no-cache \
-    python3 \
-    py3-pip \
-    build-base \
-    python3-dev \
-    gcc \
-    musl-dev
-
-RUN python3 -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
-
-RUN pip install --upgrade pip
-RUN pip install asammdf numpy
-
-# Runtime stage
 FROM arm64v8/alpine:latest
 
-RUN apk add --no-cache python3
+# Install required packages
+RUN apk add --no-cache python3 py3-pip
 
-# Copy virtual environment from builder
-COPY --from=builder /opt/venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+# Install pyserial using --break-system-packages to bypas PEP 668
+RUN pip3 install --break-system-packages --no-cache-dir pyserial requests
 
-# Set working directory
+# Copy application
+COPY gpssender.py /app/gpssender.py
 WORKDIR /app
 
-# Copy application code
-COPY app.py .
+# Make script executable
+RUN chmod +x gpssender.py
 
-# Copy dataset
-COPY mercedes.mf4 .
-
-CMD ["python3", "app.py"]
+# Run the GPS reader
+CMD ["python3", "gpssender.py"]
